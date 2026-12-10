@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Рецепты</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍲</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@500;700&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main class="cat">
+  <header class="cat-head">
+    <div>
+      <h1>Рецепты</h1>
+      <div class="count" id="count">Загружаю…</div>
+    </div>
+    <button class="icon-btn" id="settings-btn" type="button" title="Синхронизация с GitHub">⚙︎ Настройки</button>
+  </header>
+
+  <div class="controls">
+    <input class="search" id="q" type="search" placeholder="Поиск: название, ингредиент, кухня…" autocomplete="off">
+    <div class="chips" id="cats" role="group" aria-label="Тип блюда"></div>
+    <div class="chips" id="cuisines" role="group" aria-label="Кухня"></div>
+    <div class="row">
+      <button class="chip fav" id="only-fav" type="button" aria-pressed="false">★ Избранное</button>
+      <span class="lbl">Время</span>
+      <select class="sel" id="time" aria-label="Время приготовления">
+        <option value="0">любое</option>
+        <option value="20">до 20 мин</option>
+        <option value="40">до 40 мин</option>
+        <option value="60">до часа</option>
+      </select>
+      <span class="lbl">Сорт.</span>
+      <select class="sel" id="sort" aria-label="Сортировка">
+        <option value="new">сначала новые</option>
+        <option value="old">сначала старые</option>
+        <option value="az">по алфавиту</option>
+        <option value="kcal">меньше калорий</option>
+        <option value="protein">больше белка</option>
+        <option value="time">быстрее</option>
+      </select>
+    </div>
+  </div>
+
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <div class="empty" id="empty" hidden></div>
+  <p class="foot" id="foot"></p>
+</main>
+<script src="store.js"></script>
+<script src="settings.js"></script>
+<script src="catalog.js"></script>
+</body>
+</html>

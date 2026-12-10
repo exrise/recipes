@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Рецепт</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍲</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;900&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@500;700&display=swap">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="recipe.css">
+</head>
+<body>
+<nav class="site-bar">
+  <a class="icon-btn" href="./" aria-label="Все рецепты">← Все рецепты</a>
+  <div class="grp">
+    <button class="icon-btn star" id="fav" type="button" aria-pressed="false">☆ В избранное</button>
+    <button class="icon-btn danger" id="del" type="button" aria-label="Удалить">🗑</button>
+  </div>
+</nav>
+<div id="app"><div class="wrap"><p class="msg">Загружаю рецепт…</p></div></div>
+<script src="store.js"></script>
+<script src="settings.js"></script>
+<script>
+(function () {
+  'use strict';
+  const S = window.Store;
+  const id = new URLSearchParams(location.search).get('id') || '';
+  const app = document.getElementById('app');
+  const fail = (m) => { app.innerHTML = '<div class="wrap"><p class="msg">' + m + ' <a href="./">К списку</a></p></div>'; };
+
+  /* recipe.js saves PDFs through window.claude.use('downloads'); on the site a plain download does the same. */
+  window.claude = window.claude || {
+    use: async (cap) => {
+      if (cap !== 'downloads') return null;
+      return {
+        save: async ({ filename, data }) => {
+          const url = URL.createObjectURL(data);
+          const a = Object.assign(document.createElement('a'), { href: url, download: filename });
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+        },
+      };
+    },
+  };
+
+  const favBtn = document.getElementById('fav');
+  const paintFav = () => { const on = S.isFav(id); favBtn.setAttribute('aria-pressed', on); favBtn.textContent = on ? '★ В избранном' : '☆ В избранное'; };
+  favBtn.onclick = () => { S.toggleFav(id); paintFav(); };
+  S.onChange(paintFav);
+  paintFav();
+  S.pullFavs();
+
+  let title = id;
+  document.getElementById('del').onclick = async () => {
+    const how = S.canWrite() ? 'Рецепт будет удалён из репозитория.' : 'Рецепт будет скрыт в этом браузере (для полного удаления включите синхронизацию в настройках).';
+    if (!confirm('Удалить «' + title + '»?\n' + how)) return;
+    try { await S.remove(id); location.href = './'; } catch (e) { S.toast('Не удалось удалить: ' + e.message); }
+  };
+
+  if (!/^[a-z0-9][a-z0-9-]*$/i.test(id)) return fail('Рецепт не указан.');
+  fetch('recipes/' + id + '.json?t=' + Date.now(), { cache: 'no-store' })
+    .then((r) => { if (!r.ok) throw new Error(r.status === 404 ? 'Такого рецепта нет (возможно, удалён).' : 'Ошибка ' + r.status); return r.text(); })
+    .then((txt) => {
+      const data = JSON.parse(txt);
+      title = data.title || id;
+      document.title = title + ' · Рецепты';
+      const s = document.createElement('script');
+      s.type = 'application/json'; s.id = 'recipe-data';
+      s.textContent = txt.replace(/<\//g, '<\\/');
+      document.body.appendChild(s);
+      app.innerHTML = '';
+      const eng = document.createElement('script');
+      eng.src = 'recipe.js';
+      document.body.appendChild(eng);
+    })
+    .catch((e) => fail(e.message || 'Не удалось загрузить рецепт.'));
+})();
+</script>
+</body>
+</html>
