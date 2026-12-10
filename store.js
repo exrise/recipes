@@ -28,7 +28,7 @@
   const Store = {
     repo: detectRepo(),
     token: () => LS.get('site:token', ''),
-    setToken(t) { if (t) LS.set('site:token', t); else LS.del('site:token'); },
+    setToken(t) { t = String(t || '').replace(/[^\x21-\x7e]/g, ''); if (t) LS.set('site:token', t); else LS.del('site:token'); },
     setRepo(owner, repo) { this.repo = owner && repo ? { owner, repo } : detectRepo(); if (owner && repo) LS.set('site:repo', this.repo); else LS.del('site:repo'); },
     canWrite() { return !!(this.token() && this.repo); },
 
@@ -51,7 +51,7 @@
 
     async api(path, opts) {
       const o = opts || {};
-      const r = await fetch(`https://api.github.com/repos/${this.repo.owner}/${this.repo.repo}/${path}`, {
+      const r = await fetch(`https://api.github.com/repos/${this.repo.owner}/${this.repo.repo}` + (path ? '/' + path : ''), {
         method: o.method || 'GET',
         body: o.body,
         cache: 'no-store',

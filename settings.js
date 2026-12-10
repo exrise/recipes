@@ -53,7 +53,7 @@
         await S.pullFavs();
         st.textContent = 'Готово: избранное синхронизируется, удаление работает.'; st.className = 'status ok';
       } catch (e) {
-        st.textContent = 'Не подошёл: ' + e.message; st.className = 'status bad';
+        st.textContent = 'Не подошёл: ' + (e.status === 401 ? 'GitHub не принял токен (проверьте, что скопирован целиком)' : e.status === 404 ? 'токен не видит репозиторий ' + repoName() + ' (добавьте его в Repository access)' : e.message); st.className = 'status bad';
       }
     };
     d.showModal();
