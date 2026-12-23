@@ -58,6 +58,12 @@ window.Dish = (function () {
     onion: { r: 21, n: 6, draw: (R, x, y, a) => `<g transform="translate(${f1(x)} ${f1(y)})">` + line(disc(17), '#1b0d1233', 6, 'transform="translate(3 4)"') + line(disc(17), '#c58cc0', 7) + line(disc(17), '#f8e8f5', 4) + line(disc(8), '#e3bfe0', 3) + '</g>' },
     mushroom: { r: 23, n: 5, draw: (R, x, y, a) => piece(x, y, a, blob(R, 25, 23, 0.05), '#4d2b18', '#9b6a45', line('M-10 0h20M0 -10v20', '#e9cda9', 4)) },
     shrimp: { r: 27, n: 5, draw: (R, x, y, a) => piece(x, y, a, 'M-24 8C-26 -20 10 -32 24 -8C30 6 22 20 8 22C18 10 12 -4 0 -4C-10 -4 -12 6 -12 14Z', '#d9502c', '#ff9d78', line('M-14 -8l5 7M0 -16l2 9M14 -11l-4 8', '#ffd6c2', 3)) },
+    pepper: { r: 23, n: 6, draw: (R, x, y, a) => { const [d, l, h] = [['#a3170c', '#ee3b25', '#ff927a'], ['#c98a00', '#ffc61f', '#fff0a0'], ['#1f6b2c', '#49a842', '#a9de84']][Math.floor(R() * 3)]; return piece(x, y, a, 'M-28 8C-24 -14 24 -20 28 2C30 12 22 16 14 12C2 6 -10 10 -16 16C-24 20 -30 16 -28 8Z', d, l, line('M-18 0q14 -10 32 -6', h, 4)); } },
+    eggplant: { r: 25, n: 6, draw: (R, x, y, a) => piece(x, y, a, blob(R, 28, 25, 0.06), '#3a1743', '#5b2a68', circ(20, '#ecd9a8') + line('M-9 -4h3M4 -9h3M7 5h3M-5 8h3', '#b8935a', 3), 5, 0.96) },
+    zucchini: { r: 23, n: 7, draw: (R, x, y, a) => piece(x, y, a, disc(24), '#2c6e2f', '#4f9b45', circ(19, '#eef5bd') + line('M-7 0h3M4 -6h3M4 7h3', '#bccf7e', 3), 5, 0.96) },
+    broccoli: { r: 25, n: 6, draw: (R, x, y, a) => piece(x, y, a, 'M-7 26L-6 6C-26 10 -32 -8 -20 -16C-20 -30 0 -32 4 -24C18 -32 30 -18 24 -8C32 4 16 12 7 6L8 26Z', '#17602b', '#3fa04a', circ(4, '#8bd06f', -12, -8) + circ(4, '#8bd06f', 4, -14) + circ(4, '#8bd06f', 14, -3) + line('M0 20V6', '#c7e6a0', 8)) },
+    beans: { r: 14, n: 14, draw: (R, x, y, a) => piece(x, y, a, 'M-15 4C-16 -10 -2 -12 4 -6C12 -10 18 0 13 7C6 14 -12 14 -15 4Z', '#5d1420', '#9e2c3a', line('M-6 -3q4 -3 8 0', '#dc7f86', 2.5), 3) },
+    lettuce: { r: 30, n: 7, draw: (R, x, y, a) => piece(x, y, a, blob(R, 36, 27, 0.24, 11), '#3f8d2c', '#8fd057', line('M-24 6Q0 -4 26 -4M-6 0l-6 -12M8 -2l6 -11M2 -1l6 13', '#d9f5a8', 3)) },
     tomato: { r: 24, n: 5, draw: (R, x, y, a) => piece(x, y, a, disc(25), '#a81408', '#f2452e', [0, 120, 240].map((q) => `<ellipse rx="7" ry="9" cy="-12" fill="#ff9c6e" transform="rotate(${q})"/>`).join('')) },
     pumpkin: { r: 24, n: 5, draw: (R, x, y, a) => piece(x, y, a, box(40, 34, 7), '#c05a06', '#ff9d2e', line('M-11 -8h16', '#ffd089', 4)) },
     citrus: { r: 30, n: 3, draw: (R, x, y, a, o) => { const [d, l, m] = o && o.lemon ? ['#d9a400', '#ffd91f', '#fff3a8'] : ['#d45a00', '#ff9416', '#ffc36b']; return piece(x, y, a, disc(31), d, l, circ(26, '#fff8df') + [0, 60, 120, 180, 240, 300].map((q) => `<path d="M0 -3L-10 -19Q0 -27 10 -19Z" fill="${m}" stroke="${l}" stroke-width="1.5" stroke-linejoin="round" transform="rotate(${q})"/>`).join(''), 5, 0.95); } },
@@ -97,6 +103,15 @@ window.Dish = (function () {
       }
     }
     return out;
+  }
+
+  /* a full helping: the given foods take turns on a sunflower spiral, so the plate is covered evenly whatever the list */
+  function heap(R, names, r) {
+    if (!names.length) return '';
+    const step = 23 + 0.5 * (names.reduce((a, n) => a + TOP[n].r, 0) / names.length - 20);
+    const spots = [];
+    for (let i = 0; ; i++) { const q = step * Math.sqrt(i + 0.4); if (q > r) break; const a = i * 2.39996 + 0.25 * R(); spots.push([Math.cos(a) * q + (R() - 0.5) * 9, Math.sin(a) * q + (R() - 0.5) * 9]); }
+    return spots.map(([x, y], i) => TOP[names[i % names.length]].draw(R, x, y, R() * 360)).reverse().join('');
   }
 
   /* ---------- bases ---------- */
@@ -179,12 +194,14 @@ window.Dish = (function () {
     ['kimchi', /кимчи/], ['fish', /скумбри|лосос|рыб|тунец|треск|семг|сёмг/], ['shrimp', /кревет|морепродукт/],
     ['beef', /говя|говяж|баран|ягнят|рёбр|ребр|свинин|фарш/], ['chicken', /курин|куриц|индейк|утк/],
     ['tofu', /тофу|фучжу|фуджу/], ['potato', /картоф/], ['carrot', /морков/], ['beet', /св[её]кл/], ['cabbage', /капуст/],
-    ['pumpkin', /тыкв/], ['tomato', /помидор|томаты|черри/], ['cucumber', /огурц|огурец|огурч/], ['mushroom', /гриб|шиитаке|шампиньон/],
+    ['pumpkin', /тыкв/], ['tomato', /помидор|томаты|томат(,| св| реж|$)|черри/], ['eggplant', /баклажан/], ['zucchini', /кабач|цукини|цуккини/], ['pepper', /болгарск|сладк\S* пер(ец|ц)/], ['broccoli', /брокколи|спаржа|стручков/], ['beans', /фасоль(?! струч)|нут(,| |$)|чечевиц/], ['lettuce', /салат(?!н)|ромэн|айсберг|руккол|шпинат/], ['cucumber', /огурц|огурец|огурч/], ['mushroom', /гриб|шиитаке|шампиньон/],
     ['ham', /ветчин|бекон|колбас/], ['egg', /яйц|яиц/], ['onion', /лук репч|репчатый лук|лук красн/], ['cheese', /сыр(?!о)/],
-    ['chili', /остр\S* перц|чили суш|сушёный чили|перец чили/], ['peanut', /арахис(?!ов)/], ['bonito', /бонито/], ['nori', /нори/],
+    ['chili', /остр\S* пер(ец|ц)|чили суш|суш\S* чили|перец чили/], ['peanut', /арахис(?!ов)/], ['bonito', /бонито/], ['nori', /нори/],
     ['chiliring', /остр\S* перец свеж/], ['herb', /кинз|петруш|укроп|базилик|мята/], ['scallion', /зел[её]н\S* лук|лук зел[её]н/],
     ['garlic', /чеснок/], ['crumb', /lao gan ma|чили.масл/], ['sesame', /кунжут(?!ное|ная)/],
   ];
+
+  const GARNISH = ['chili', 'chiliring', 'garlic', 'herb', 'scallion', 'peanut', 'crumb', 'sesame'];
 
   function read(r) {
     const title = String(r.title || '').toLowerCase();
@@ -208,7 +225,11 @@ window.Dish = (function () {
     else if (t(/каша|ризотто|конджи/)) kind = 'porridge';
     else if (t(/котлет|тефтел|сырник|оладь|драник/)) kind = 'patties';
     else if (t(/рис|плов|кхао|донбури|тори майо/) || has(/(^|\| )рис (?!ов)/)) kind = 'rice';
-    return Object.assign({ kind, tops, title, has, t }, r.art || {});
+    const art = r.art || {};
+    const d = Object.assign({ kind, title, has, t }, art);
+    /* art.tops names the main food; the garnish still comes from the ingredients */
+    d.tops = art.tops ? [...new Set([...art.tops, ...tops.filter((n) => GARNISH.includes(n))])] : tops;
+    return d;
   }
 
   const SOUP = (d) => d.color ? [d.color, d.color, '#ffffff'] : d.t(/борщ|свекольник/) ? ['#b3173f', '#7d0b2b', '#f2718c'] : d.t(/тыкв|морков/) ? ['#ff9320', '#d66a05', '#ffd089'] :
@@ -331,10 +352,12 @@ window.Dish = (function () {
       s = bowl(pick(), style) + liquid(150, c, k, l);
       if (cream) return s + swirl('#fff3d6', 1.35) + put(['crumb'], { x: 0, y: 0, r: 120 }, { n: 30 }) + put(['herb', 'scallion'], C, { n: 8 }) + spoon();
       s += oil(R, 142, l);
+      if (d.t(/рамен|удон|лапш|лагман|фо( |$)/)) s += tilt(0, noodles(R, 118, '#c98a2d', '#ffe39c', 9));
       if (d.t(/галуш|клецк|ньокк/)) s += scatter(R, 'gnocchi', taken, C);
-      const main = ['kimchi', 'fish', 'beef', 'chicken', 'shrimp', 'tofu', 'potato', 'carrot', 'cabbage', 'beet', 'mushroom'];
+      const main = ['kimchi', 'fish', 'beef', 'chicken', 'shrimp', 'tofu', 'potato', 'carrot', 'cabbage', 'beet', 'mushroom', 'tomato', 'zucchini', 'pepper', 'broccoli', 'beans', 'ham'];
       const many = main.filter((n) => T.includes(n)).length;
       s += put(main, C, { n: many > 3 ? 4 : 6, tight: 0.72 });
+      if (T.includes('egg') && d.t(/рамен|яйц|удон|лапш/)) s += scatter(R, 'halfegg', [], { x: 0, y: 0, r: 84 }, { n: 2 });
       if (d.has(/сметан/)) s += piece(-6, -4, 0, blob(R, 44, 38, 0.12), '#dcd3cf', '#ffffff', line('M-20 -4q14 -18 34 -8', '#efe6e4', 6), 5, 0.93);
       return s + put(small, { x: 0, y: 0, r: 128 }) + (d.has(/сметан/) ? scatter(R, 'herb', [], C, { n: 5 }) : '') + (asian ? sticks() : spoon());
     }
@@ -343,7 +366,7 @@ window.Dish = (function () {
       const [c, k, l] = CURRY(d); const withRice = d.t(/рис(ом)?( |$)/) || d.has(/(^|\| )рис /);
       s = bowl(pick(), style) + liquid(150, c, k, l);
       if (withRice) { s += `<g>` + rice(R, 84, false, -58, -44) + '</g>'; taken.push({ x: -58, y: -44, r: 80, s: 99 }); }
-      s += put(['chicken', 'beef', 'tofu', 'shrimp', 'potato', 'carrot'], C, { n: withRice ? 5 : 7, tight: 0.78 });
+      s += put(['chicken', 'beef', 'tofu', 'shrimp', 'potato', 'carrot'], C, { n: withRice ? 5 : 9, tight: 0.7 });
       if (d.has(/сливк|йогурт|кокос/)) s += swirl('#fff1dc', 1.35);
       return s + put(['chili'], C, { n: 3, tight: 0.55 }) + scatter(R, 'herb', [], C, { n: 7 }) + (asian ? '' : spoon());
     }
@@ -382,10 +405,17 @@ window.Dish = (function () {
 
     s = plate(pick(T.includes('beef') ? true : null), style);
     if (d.kind === 'patties') return s + [[-62, -50, 12], [54, -62, -24], [74, 38, 64], [-14, 72, 4], [-88, 42, 80]].map(([x, y, a]) => TOP.patty.draw(R, x, y, a)).join('') + scatter(R, 'herb', [], { x: 0, y: 0, r: 120 }, { n: 7 });
-    if (d.has(/соев|устричн|терияк|васаби/)) s += path(blob(R, 122, 112, 0.09, 11), '#4a1710', 'fill-opacity=".9"') + path(blob(R, 104, 92, 0.12, 11), '#7a2c16', 'fill-opacity=".55" transform="translate(-6 -8)"');
-    else if (T.includes('beef')) s += path(blob(R, 124, 116, 0.08, 11), '#8c4a20', 'fill-opacity=".75"');
-    const mains = ['cucumber', 'fish', 'beef', 'chicken', 'shrimp', 'tofu', 'potato', 'carrot', 'cabbage', 'tomato', 'mushroom', 'pumpkin', 'onion'].filter((n) => T.includes(n));
-    s += mains.map((n) => scatter(R, n, taken, { x: 0, y: 0, r: 130 }, { n: mains.length > 1 ? 7 : 16, tight: 0.68 })).join('');
+    const soy = d.has(/соев|устричн|терияк|васаби/);
+    const wet = soy || T.includes('beef') || d.has(/соус|бульон|паст|сливк|томат|доубань|кочудян/) || d.t(/шакшук/) || /соус|подлив|туш[её]н|рагу/.test(String(r.subtitle || '').toLowerCase());
+    const hotSauce = d.t(/шакшук/) || d.has(/чили|остр|доубань|кочудян|соус \S*.*[\u4e00-\u9fff]/);
+    if (wet || (T.includes('egg') && !T.some((n) => TOP[n].r > 20 && n !== 'egg'))) {
+      const [c, l] = d.color ? [d.color, d.color] : soy ? ['#4a1710', '#7a2c16'] : hotSauce ? ['#9c2a0c', '#cf4a1c'] : ['#8c4a20', '#a8622f'];
+      s += path(blob(R, 129, 125, 0.05, 11), c) + path(blob(R, 116, 111, 0.07, 11), l, 'fill-opacity=".6" transform="translate(-5 -7)"');
+    }
+    const mains = ['cucumber', 'fish', 'beef', 'chicken', 'shrimp', 'tofu', 'potato', 'carrot', 'cabbage', 'tomato', 'mushroom', 'pumpkin', 'eggplant', 'zucchini', 'pepper', 'broccoli', 'beans', 'lettuce', 'ham'].filter((n) => T.includes(n));
+    s += heap(R, mains, 108) + (mains.length ? put(['onion'], { x: 0, y: 0, r: 122 }, { n: 5 }) : heap(R, ['onion'].filter((n) => T.includes(n)), 108));
+    if (T.includes('egg') && (!mains.length || d.t(/яйц|яич|омлет|шакшук|глазун/))) s += scatter(R, 'egg', [], { x: 0, y: 0, r: 100 }, { n: 3, tight: 0.95 });
+    else if (!mains.length && !T.includes('onion')) s += spread(R, 118, d.color || '#b86a22', d.color || '#e09a48') + scatter(R, 'herb', [], { x: 0, y: 0, r: 110 }, { n: 7 });
     if (d.has(/майонез/)) { const m = d.has(/васаби/) ? ['#8fae45', '#d6ec96'] : ['#d9c79a', '#fff9e6']; const z = 'M-92 -30L-40 -84L-52 6L36 -78L-30 58L88 -34L22 84L98 40'; s += line(z, m[0], 9, 'transform="translate(2 4)"') + line(z, m[1], 8); }
     return s + put(['chili'], { x: 0, y: 0, r: 124 }, { tight: 0.5 }) + put(['garlic'], { x: 0, y: 0, r: 124 }, { n: 8 }) + put(small, { x: 0, y: 0, r: 124 }) + (asian ? sticks() : '');
   }
