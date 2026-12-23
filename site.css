@@ -32,7 +32,7 @@ a { color: inherit; }
 .dish-svg { display: block; width: 100%; height: auto; overflow: visible; }
 
 /* ---------- шапка ---------- */
-.top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 14px; padding: 12px var(--pad); background: var(--cloth); color: #fff; }
+.top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 14px; padding: calc(12px + env(safe-area-inset-top, 0px)) var(--pad) 12px; background: var(--cloth); color: #fff; }
 .top :focus-visible { outline-color: #fff; }
 .brand { font: 400 22px/1 var(--f-display); text-decoration: none; margin-right: auto; }
 .top .search { flex: 0 1 440px; min-width: 0; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; border-radius: 23px; background: #fff; color: #1c1420; }
@@ -130,7 +130,7 @@ a { color: inherit; }
 
 /* ---------- панель на странице рецепта ---------- */
 .site-bar { position: absolute; inset: 0 0 auto; z-index: 20; height: 0; }
-.site-bar > * { position: absolute; top: 14px; box-shadow: 0 2px 0 #0d061433; }
+.site-bar > * { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); box-shadow: 0 2px 0 #0d061433; }
 .site-bar > a { left: var(--pad); }
 .site-bar .grp { right: var(--pad); display: flex; border-radius: 23px; background: var(--surface); }
 .icon-btn:hover { background: var(--ink); color: var(--bg); }

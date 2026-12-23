@@ -17,6 +17,8 @@ dish.js                  рисует блюдо по названию и сос
 index.html, catalog.js   каталог
 table.js                 вращающийся стол на главной
 site.css, fonts.css      оформление сайта, шрифты лежат в fonts/
+icon.svg, *.png          иконки: вкладка, экран «Домой» на iPhone (apple-touch-icon.png)
+manifest.webmanifest     имя и вид сайта, сохранённого как приложение
 recipe.html              страница рецепта
 store.js, settings.js    избранное, скрытые, синхронизация с GitHub
 scripts/build-index.mjs  проверка рецептов и сборка каталога
