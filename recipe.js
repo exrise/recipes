@@ -1,4 +1,4 @@
-/* Recipe engine v1 — renders a recipe from <script id="recipe-data" type="application/json">.
+/* Recipe engine v2, needs dish.js loaded first (window.Dish draws the header picture) — renders a recipe from <script id="recipe-data" type="application/json">.
    Editable grams and servings, live nutrition (per-100 g data per ingredient), FDA Nutrition Facts,
    step timers, PDF export through the viewer's downloads capability. */
 (function () {
@@ -140,19 +140,9 @@
   };
 
   /* ---------------- render: shell ---------------- */
-  const meta = [];
-  if (R.time && R.time.active_min) meta.push('Активно <b>' + ru(R.time.active_min) + ' мин</b>');
-  if (R.time && R.time.total_min) meta.push('Всего <b>' + ru(R.time.total_min) + ' мин</b>');
-  if (R.equipment && R.equipment.length) meta.push('Посуда <b>' + esc(R.equipment.join(', ')) + '</b>');
-
   app.innerHTML = `
+  ${window.Dish.hero(R)}
   <div class="wrap">
-    <header class="head">
-      ${R.cuisine ? `<div class="eyebrow">${esc(R.cuisine)}</div>` : ''}
-      <h1 class="title">${esc(R.title || 'Рецепт')}</h1>
-      ${R.subtitle ? `<p class="subtitle">${esc(R.subtitle)}</p>` : ''}
-      ${meta.length ? `<div class="meta">${meta.map((m) => `<span>${m}</span>`).join('')}</div>` : ''}
-    </header>
 
     <div class="controls">
       <div class="ctl-group">
@@ -163,6 +153,7 @@
           <button type="button" id="serv-inc" aria-label="Больше порций">+</button>
         </div>
       </div>
+      <div class="live" id="live"></div>
       <label class="check"><input type="checkbox" id="scale-tog"> Пересчитывать граммы под порции</label>
       <button type="button" class="linkbtn" id="reset">Вернуть исходный рецепт</button>
     </div>
@@ -172,7 +163,6 @@
         <section>
           <h2 class="sec">Ингредиенты</h2>
           <ul class="ing-list" id="ing-list"></ul>
-          <div class="live" id="live"></div>
           <label class="yield">Выход готового блюда
             <span class="qty"><input id="yield-in" type="text" inputmode="decimal" autocomplete="off" aria-label="Выход готового блюда, граммы"><span class="u">г</span></span>
           </label>
@@ -182,6 +172,7 @@
       <main class="main">
         <section>
           <h2 class="sec">Приготовление</h2>
+          ${R.equipment && R.equipment.length ? `<p class="gear">Понадобится: ${esc(R.equipment.join(', '))}</p>` : ''}
           <ol class="steps" id="steps"></ol>
         </section>
         ${R.substitutions && R.substitutions.length ? `
@@ -199,7 +190,9 @@
       </main>
     </div>
 
-    <section class="nut" id="nutrition">
+  </div>
+  <section class="nut" id="nutrition">
+    <div class="wrap">
       <h2 class="sec">Пищевая ценность</h2>
       <div class="nut-grid">
         <div id="nf"></div>
@@ -212,8 +205,8 @@
       </div>
       <p class="msg" id="act-msg" role="status"></p>
       <textarea id="copy-fallback" readonly hidden rows="8" style="width:100%;font-family:var(--f-mono);font-size:13px;border-radius:8px;border:1px solid var(--line);background:var(--surface);padding:10px"></textarea>
-    </section>
-  </div>
+    </div>
+  </section>
   <div class="dock" id="dock" hidden></div>`;
 
   const $ = (id) => document.getElementById(id);
@@ -412,7 +405,7 @@
       const rs = document.querySelector(`[data-treset="${i}"]`);
       b.classList.toggle('running', t.state === 'running');
       b.classList.toggle('finished', t.state === 'finished');
-      b.textContent = t.state === 'finished' ? 'Готово ✓' : (t.state === 'running' ? '❚❚ ' : '▶ ') + mmss(t.left);
+      b.textContent = t.state === 'finished' ? 'Готово, сбросить' : (t.state === 'running' ? 'Пауза ' : 'Таймер ') + mmss(t.left);
       b.setAttribute('aria-label', t.state === 'running' ? 'Пауза таймера' : t.state === 'finished' ? 'Таймер закончился, сбросить' : 'Запустить таймер ' + mmss(t.left));
       rs.hidden = t.state === 'idle' || t.state === 'finished';
       $('step-' + i).classList.toggle('active', t.state === 'running' || t.state === 'finished');
@@ -518,11 +511,11 @@
       a.innerHTML = esc([parts, kc].filter(Boolean).join(' · '));
     }
 
-    $('live').innerHTML = `<span>1 порция <b>${ru(Math.round(c.size))} г</b></span>
-      <span><b>${ru(Math.round(c.per.kcal))}</b> ккал</span>
-      <span>Б <b>${ru(r1(c.per.protein), 1)}</b></span>
-      <span>Ж <b>${ru(r1(c.per.fat), 1)}</b></span>
-      <span>У <b>${ru(r1(c.per.carb), 1)}</b></span>`;
+    $('live').innerHTML = `<span><b>${ru(Math.round(c.per.kcal))}</b> ккал</span>
+      <span><b>${ru(Math.round(c.per.protein))}</b> белки</span>
+      <span><b>${ru(Math.round(c.per.fat))}</b> жиры</span>
+      <span><b>${ru(Math.round(c.per.carb))}</b> углеводы</span>
+      <span><b>${ru(Math.round(c.size))}</b> г порция</span>`;
 
     $('nf').innerHTML = labelHTML(c.per, S.servings, c.size);
     $('extra').innerHTML = extraHTML(c.per, c.p100, c.tot);

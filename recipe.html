@@ -4,22 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Рецепт</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍲</text></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;900&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@500;700&display=swap">
+<meta name="theme-color" content="#2743d9">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/dela-gothic-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="recipe.css">
 </head>
 <body>
 <nav class="site-bar">
-  <a class="icon-btn" href="./" aria-label="Все рецепты">← Все рецепты</a>
+  <a class="icon-btn" href="./">Все рецепты</a>
   <div class="grp">
-    <button class="icon-btn star" id="fav" type="button" aria-pressed="false">☆ В избранное</button>
-    <button class="icon-btn danger" id="del" type="button" aria-label="Удалить">🗑</button>
+    <button class="icon-btn star" id="fav" type="button" aria-pressed="false">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z"/></svg><span id="fav-t">В избранное</span>
+    </button>
+    <button class="icon-btn danger" id="del" type="button" aria-label="Удалить рецепт" title="Удалить рецепт">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>
+    </button>
   </div>
 </nav>
-<div id="app"><div class="wrap"><p class="msg">Загружаю рецепт…</p></div></div>
+<div id="app"><p class="wait">Загружаю рецепт</p></div>
+<script src="dish.js"></script>
 <script src="store.js"></script>
 <script src="settings.js"></script>
 <script>
@@ -28,7 +33,7 @@
   const S = window.Store;
   const id = new URLSearchParams(location.search).get('id') || '';
   const app = document.getElementById('app');
-  const fail = (m) => { app.innerHTML = '<div class="wrap"><p class="msg">' + m + ' <a href="./">К списку</a></p></div>'; };
+  const fail = (m) => { app.innerHTML = '<p class="wait">' + m + ' <a href="./">Все рецепты</a></p>'; };
 
   /* recipe.js saves PDFs through window.claude.use('downloads'); on the site a plain download does the same. */
   window.claude = window.claude || {
@@ -46,11 +51,17 @@
   };
 
   const favBtn = document.getElementById('fav');
-  const paintFav = () => { const on = S.isFav(id); favBtn.setAttribute('aria-pressed', on); favBtn.textContent = on ? '★ В избранном' : '☆ В избранное'; };
+  const paintFav = () => { const on = S.isFav(id); favBtn.setAttribute('aria-pressed', on); document.getElementById('fav-t').textContent = on ? 'В избранном' : 'В избранное'; };
   favBtn.onclick = () => { S.toggleFav(id); paintFav(); };
   S.onChange(paintFav);
   paintFav();
   S.pullFavs();
+
+  /* The catalogue leaves the clicked recipe's index entry here, so the header is on screen before the file arrives. */
+  try {
+    const peek = JSON.parse(sessionStorage.getItem('rcp:peek') || 'null');
+    if (peek && peek.id === id) { app.innerHTML = window.Dish.hero(peek); document.title = peek.title + ' · Рецепты'; }
+  } catch (e) { /* no preview */ }
 
   let title = id;
   document.getElementById('del').onclick = async () => {
@@ -60,17 +71,19 @@
   };
 
   if (!/^[a-z0-9][a-z0-9-]*$/i.test(id)) return fail('Рецепт не указан.');
+  /* the card colour is assigned in the catalogue build */
+  const color = fetch('recipes/index.json').then((r) => r.json()).then((a) => (a.find((x) => x.id === id) || {}).field).catch(() => '');
   fetch('recipes/' + id + '.json?t=' + Date.now(), { cache: 'no-store' })
     .then((r) => { if (!r.ok) throw new Error(r.status === 404 ? 'Такого рецепта нет (возможно, удалён).' : 'Ошибка ' + r.status); return r.text(); })
-    .then((txt) => {
+    .then(async (txt) => {
       const data = JSON.parse(txt);
+      data.field = await color;
       title = data.title || id;
       document.title = title + ' · Рецепты';
       const s = document.createElement('script');
       s.type = 'application/json'; s.id = 'recipe-data';
-      s.textContent = txt.replace(/<\//g, '<\\/');
+      s.textContent = JSON.stringify(data).replace(/<\//g, '<\\/');
       document.body.appendChild(s);
-      app.innerHTML = '';
       const eng = document.createElement('script');
       eng.src = 'recipe.js';
       document.body.appendChild(eng);

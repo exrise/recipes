@@ -12,8 +12,11 @@
 recipes/<id>.json        один рецепт = один файл (схема recipe-card)
 recipes/index.json       каталог; собирается в CI, руками не править
 data/favorites.json      избранное (пишет сайт)
-recipe.js, recipe.css    движок карточки рецепта (копия шаблона recipe-card)
+recipe.js, recipe.css    движок страницы рецепта
+dish.js                  рисует блюдо по названию и составу рецепта, подбирает цвет карточки
 index.html, catalog.js   каталог
+table.js                 вращающийся стол на главной
+site.css, fonts.css      оформление сайта, шрифты лежат в fonts/
 recipe.html              страница рецепта
 store.js, settings.js    избранное, скрытые, синхронизация с GitHub
 scripts/build-index.mjs  проверка рецептов и сборка каталога
@@ -37,8 +40,12 @@ scripts/build-index.mjs  проверка рецептов и сборка ка�
 
 **Правка рецепта:** меняется тот же файл `recipes/<id>.json`, только нужные поля, `id` и `added` остаются прежними.
 
+**Рисунок блюда** появляется сам: посуда берётся из названия и `category`, еда на тарелке — из названий ингредиентов. Если рисунок не похож, добавьте в рецепт поле `"art"`, все ключи необязательные: `"kind"` (`plate`, `soup`, `curry`, `noodles`, `macaroni`, `porridge`, `rice`, `spread`, `patties`, `sauce`, `onigirazu`, `rolls`, `bake`, `drink`), `"tops"` (список из `TOP` в `dish.js`, например `["egg", "scallion"]`), `"color"` (цвет супа, соуса или напитка), `"field"` (цвет карточки: `yolk`, `cobalt`, `pink`, `leaf`, `tomato`, `sky`, `plum`, `mint`, `orange`).
+
 **Перед пушем** сделайте `git pull --rebase`: сайт сам коммитит `data/favorites.json` и удаляет рецепты.
 
 ## Обновить движок карточки
 
-`recipe.js` и `recipe.css` — копии файлов шаблона recipe-card. Если шаблон поменялся, скопируйте их заново; `recipe.html` подставляет JSON в `#recipe-data` и загружает `recipe.js`, а кнопка PDF работает через обычное скачивание файла.
+Источник — этот репозиторий. `recipe.html` подставляет JSON в `#recipe-data` и загружает `recipe.js` (перед ним нужен `dish.js`), а кнопка PDF работает через обычное скачивание файла.
+
+Шаблон скилла recipe-card состоит только из `recipe.js` и `recipe.css`, поэтому для него файлы собираются командой `node scripts/build-template.mjs <папка>`: рисовальщик блюд склеивается с движком, а шрифт подключается из Google Fonts.
