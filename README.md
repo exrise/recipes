@@ -43,7 +43,7 @@ scripts/build-template.mjs  сборка шаблона для скилла reci
 
 **Правка рецепта:** меняется тот же файл `recipes/<id>.json`, только нужные поля, `id` и `added` остаются прежними.
 
-**Рисунок блюда** появляется сам: посуда берётся из названия и `category`, еда на тарелке — из названий ингредиентов. Если рисунок не похож, добавьте в рецепт поле `"art"`, все ключи необязательные: `"kind"` (`plate`, `soup`, `curry`, `noodles`, `macaroni`, `porridge`, `rice`, `spread`, `patties`, `sauce`, `onigirazu`, `rolls`, `bake`, `drink`), `"tops"` (список из `TOP` в `dish.js`, например `["egg", "scallion"]`), `"color"` (цвет супа, соуса или напитка), `"field"` (цвет карточки: `yolk`, `cobalt`, `pink`, `leaf`, `tomato`, `sky`, `plum`, `mint`, `orange`).
+**Рисунок блюда** появляется сам: посуда берётся из названия и `category`, еда на тарелке — из названий ингредиентов. Если рисунок не похож, добавьте в рецепт поле `"art"`, все ключи необязательные: `"kind"` (`plate`, `soup`, `curry`, `noodles`, `macaroni`, `porridge`, `rice`, `spread`, `patties`, `sauce`, `onigirazu`, `rolls`, `bake`, `drink`), `"tops"` (что лежит на тарелке, названия из `TOP` в `dish.js`, например `["chicken", "potato"]`; чили, зелень, чеснок и другая посыпка добавятся из ингредиентов сами), `"color"` (цвет супа, соуса или напитка), `"field"` (цвет карточки: `yolk`, `cobalt`, `pink`, `leaf`, `tomato`, `sky`, `plum`, `mint`, `orange`).
 
 **Перед пушем** сделайте `git pull --rebase`: сайт сам коммитит `data/favorites.json` и удаляет рецепты.
 
