@@ -18,7 +18,9 @@
     try {
       const r = await fetch('recipes/index.json?t=' + Date.now(), { cache: 'no-store' });
       if (!r.ok) throw new Error(r.status);
-      ALL = await r.json();
+      const text = await r.text();
+      ALL = JSON.parse(text);
+      window.Fresh.watch('recipes/index.json', text);
     } catch (e) {
       ALL = [];
       broken = true;

@@ -67,3 +67,4 @@ const used = {};
 });
 writeFileSync(join(dir, 'index.json'), JSON.stringify(out, null, 1) + '\n');
 console.log(`index.json: ${out.length} recipes`);
+if (process.env.GITHUB_ACTIONS) await import('./stamp.mjs');

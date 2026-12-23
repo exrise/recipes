@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Рецепт</title>
 <meta name="theme-color" content="#2743d9">
+<meta name="site-version" content="dev">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -27,6 +28,7 @@
   </div>
 </nav>
 <div id="app"><p class="wait">Загружаю рецепт</p></div>
+<script src="fresh.js"></script>
 <script src="dish.js"></script>
 <script src="store.js"></script>
 <script src="settings.js"></script>
@@ -75,11 +77,12 @@
 
   if (!/^[a-z0-9][a-z0-9-]*$/i.test(id)) return fail('Рецепт не указан.');
   /* the card colour is assigned in the catalogue build */
-  const color = fetch('recipes/index.json').then((r) => r.json()).then((a) => (a.find((x) => x.id === id) || {}).field).catch(() => '');
+  const color = fetch('recipes/index.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((a) => (a.find((x) => x.id === id) || {}).field).catch(() => '');
   fetch('recipes/' + id + '.json?t=' + Date.now(), { cache: 'no-store' })
     .then((r) => { if (!r.ok) throw new Error(r.status === 404 ? 'Такого рецепта нет (возможно, удалён).' : 'Ошибка ' + r.status); return r.text(); })
     .then(async (txt) => {
       const data = JSON.parse(txt);
+      window.Fresh.watch('recipes/' + id + '.json', txt);
       data.field = await color;
       title = data.title || id;
       document.title = title + ' · Рецепты';
