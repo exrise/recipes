@@ -21,6 +21,8 @@ icon.svg, *.png          иконки: вкладка, экран «Домой»
 manifest.webmanifest     имя и вид сайта, сохранённого как приложение
 recipe.html              страница рецепта
 store.js, settings.js    избранное, скрытые, синхронизация с GitHub
+fresh.js                 сам обновляет открытую страницу, когда вышла новая версия сайта или рецепта
+scripts/stamp.mjs        версия сайта в адресах файлов и version.json (только в CI)
 scripts/build-index.mjs  проверка рецептов, цвета карточек и сборка каталога
 scripts/build-template.mjs  сборка шаблона для скилла recipe-card
 ```
